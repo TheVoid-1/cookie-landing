@@ -1,21 +1,17 @@
-# Thud: paused 2026-12-23
+# Notes
 
-A concept landing page for a fictional cookie bakery. Vite, GSAP, Lenis.
+## Checked (local production build, headless Chromium)
+- Screenshots of the main scroll positions at 3840x2160, 390x844 and 1440x900: no console errors, no horizontal overflow.
+- The travelling cookie stays within its 2325 px source (1 px of rounding) at 3840x2160, 1920x1080@2, 5120x2880, 1280x720@3 and 390x844@3.
+- Cut-out edge at 100%: no halo seen on butter or chocolate.
+- Form: empty, invalid and valid submissions; no request on submit.
+- Keyboard tab order with visible focus; reduced motion shows static cookies.
 
-## State
-- Built: split butter/chocolate hero, one cookie that travels and rotates through three sections, comes close, then opens into a macro photo, flavour choice, order form (front-end validation only, sends nothing), footer, reduced-motion fallback.
-- First screenshot pass at 3840x2160, 390x844 and 1440x900: no console errors, no horizontal overflow.
-- Second-pass fixes are in the code but NOT verified (no build or screenshots since): display font on the chocolate half of the headline, hero sizing so "one big" clears the cookie, opaque iris for the macro handover, two-line section headings, phone order section overlap, prices in pounds.
-- Not deployed. No Vercel preview yet.
-- Not tested: form submission and errors, keyboard focus, reduced motion, the cut-out re-encode below.
-
-## Photos (Pexels)
-31116124 cut-out (about 2,325px of real cookie; JS and CSS cap display at that), 40864564 macro, 11154964 chunk, 13815328 rack.
-Originals are not committed. To rebuild: download https://images.pexels.com/photos/ID/pexels-photo-ID.jpeg into a folder and run
-`python3 -I scripts/images.py <folder>` (needs Pillow). The cut-out master is scripts/cookie-cutout.webp; scripts/cutout.py shows how it was made.
-index.html is generated: edit scripts/markup.py, then `python3 scripts/markup.py`.
-
-## Next steps
-1. `npm ci && npm run build && npm run preview`, screenshot every section at 3840x2160 and 390x844, check the second-pass fixes.
-2. Check the macro iris mid-scroll, the form, keyboard focus and reduced motion.
-3. Deploy a Vercel preview (not production) and send the URL to the coordinator.
+## Known weaknesses
+- The macro handover is a circle that opens over the cookie. Halfway through it looks like a pasted disc.
+- The macro and flavour photos are different cookies from the hero cookie.
+- On phones, the scroll between hero and first section has a mostly empty butter area.
+- On first load the desktop fetches two sizes of the cookie (900 and 1800).
+- Photographers of three of the four Pexels photos are not confirmed.
+- Not tested on real devices, Safari or Firefox.
+- Not deployed.
