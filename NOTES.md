@@ -3,9 +3,11 @@
 ## Checked (local production build, headless Chromium)
 - Screenshots of the main scroll positions at 3840x2160, 390x844 and 1440x900: no console errors, no horizontal overflow.
 - The travelling cookie stays within its 2325 px source (1 px of rounding) at 3840x2160, 1920x1080@2, 5120x2880, 1280x720@3 and 390x844@3.
-- Cut-out edge at 100%: no halo seen on butter or chocolate.
+- Cut-out edge at 100%: no halo seen on butter or chocolate; the mask is smoothed in scripts/images.py to remove stair steps.
 - Form: empty, invalid and valid submissions; no request on submit.
 - Keyboard tab order with visible focus; reduced motion shows static cookies.
+
+- Scroll positions between sections at 390 and 3840: no readable text under the cookie in the frames sampled.
 
 ## Known weaknesses
 - The macro handover is a circle that opens over the cookie. Halfway through it looks like a pasted disc.
@@ -14,4 +16,4 @@
 - On first load the desktop fetches two sizes of the cookie (900 and 1800).
 - Photographers of three of the four Pexels photos are not confirmed.
 - Not tested on real devices, Safari or Firefox.
-- Not deployed.
+- Text fades out while the travelling cookie passes it, so for part of a scroll some text is hidden.

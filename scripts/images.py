@@ -1,6 +1,8 @@
 """Builds responsive AVIF/WebP from the Pexels originals. Only ever downsizes.
-usage: python3 -I scripts/images.py <folder with the original ID.jpg files>"""
+usage: python3 -I scripts/images.py <folder with the original ID.jpg files>
+Needs Pillow and numpy."""
 import sys, os
+import numpy as np
 from PIL import Image, ImageFilter, ImageEnhance
 src, root = sys.argv[1], os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = f'{root}/public/img'
@@ -17,8 +19,23 @@ def grade(im, sat, con, bri=1.0):
     im = ImageEnhance.Contrast(im).enhance(con)
     return ImageEnhance.Color(im).enhance(sat)
 
-# cut-out (made once by scripts/cutout.py): gentle warm grade, alpha untouched
-c = Image.open(f'{root}/scripts/cookie-cutout.webp').convert('RGBA')
+def smooth_edge(c):
+    """Rounds off the stair steps in the mask. Pixels inside the cookie are not touched."""
+    a = c.getchannel('A')
+    soft = a.filter(ImageFilter.GaussianBlur(3)).point(lambda v: max(0, min(255, int((v - 140) * 2.4 + 128))))
+    # give rim pixels the colour of the nearby crumb, so a notch that fills in is not black
+    px = np.asarray(c, dtype=np.float32)
+    rgb, al = px[..., :3], px[..., 3]
+    w = np.where(al > 250, 1.0, 0.0)
+    blur = lambda x: np.asarray(Image.fromarray(x.astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)), dtype=np.float32)
+    num, den = blur(rgb * w[..., None]), blur(w * 255)[..., None] / 255
+    fill = np.where(den > 0.02, num / np.maximum(den, 0.02), rgb)
+    out = Image.fromarray(np.where((al < 200)[..., None], fill.clip(0, 255), rgb).astype(np.uint8), 'RGB').convert('RGBA')
+    out.putalpha(soft)
+    return out
+
+# cut-out (made once by scripts/cutout.py): smoothed mask, gentle warm grade
+c = smooth_edge(Image.open(f'{root}/scripts/cookie-cutout.webp').convert('RGBA'))
 a = c.getchannel('A')
 rgb = grade(c.convert('RGB'), 1.14, 1.08, 1.02).filter(ImageFilter.UnsharpMask(1.4, 45, 2))
 c = rgb.convert('RGBA'); c.putalpha(a)

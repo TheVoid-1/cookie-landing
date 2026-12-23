@@ -33,6 +33,35 @@ function travel() {
   const macro = $('.macro'), macroImg = $('img', macro), plate = $('.plate')
   const intro = { lift: scrollY < 10 ? 1 : 0 }
   let rest = [], vw, vh, max, big
+  const words = $$('.hero .poster span, .hero .lede, header .brand, header .btn, .copy h2, .copy p')
+
+  // where the ink really is: line by line for running text, the tight box for the giant words
+  function inkRects(el) {
+    if (el.matches('.copy h2, .copy p, .lede')) {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return [...range.getClientRects()]
+    }
+    const b = el.getBoundingClientRect()
+    if (!el.matches('.poster span')) return [b]
+    const em = parseFloat(getComputedStyle(el).fontSize) // ascenders and the g stick out of the line box
+    return [{ left: b.left, right: b.right, top: b.top - em * 0.04, bottom: b.bottom + (el.textContent.includes('g') ? em * 0.16 : 0) }]
+  }
+
+  // text the travelling cookie is about to reach fades out, so it never covers anything readable
+  function clearWords(active, x, y, radius) {
+    const fade = vh * 0.03
+    words.forEach(el => {
+      let o = 1
+      if (active > 0) {
+        const gap = Math.min(...inkRects(el).map(b => Math.hypot(
+          x - Math.max(b.left, Math.min(x, b.right)), y - Math.max(b.top, Math.min(y, b.bottom))))) - radius
+        o = 1 - active * (1 - clamp(gap / fade))
+      }
+      const v = o > 0.995 ? '' : o.toFixed(2)
+      if (el.style.opacity !== v) el.style.opacity = v
+    })
+  }
 
   function measure() {
     vw = root.clientWidth
@@ -61,8 +90,11 @@ function travel() {
     const inHold = clamp((y - a.top) / hold)
     let { x, y: cy, d, r } = a
     r += inHold * 16
+    let moving = 0
     if (b) {
-      const t = smooth((y - a.top - hold) / vh)
+      const s = clamp((y - a.top - hold) / vh)
+      const t = smooth(s)
+      moving = clamp(s / 0.02) * clamp((1 - s) / 0.02)
       x = lerp(a.x, b.x, t); cy = lerp(a.y, b.y, t); d = lerp(a.d, b.d, t)
       r = lerp(r, b.r, t)
       // a small hop as it crosses the split
@@ -86,12 +118,13 @@ function travel() {
     d = Math.min(d * (1 + lift * 0.22), max)
     const past = y > last.top + last.h
     flyer.style.visibility = past || (!b && reveal >= 1) ? 'hidden' : 'visible'
-        const k = d / max
+    const k = d / max
     flyer.style.transform = `translate3d(${x - d / 2}px, ${cy - d / 2 - lift * vh * 0.9}px, 0) scale(${k})`
     disc.style.transform = `rotate(${r}deg)`
     // the light stays put while the cookie turns: offset the shadow in screen space
     shade.style.transform = `translate(${-lift * 4}%, ${lift * 60}%) rotate(${r}deg) scale(${1 + lift * 0.3})`
     shade.style.opacity = 1 - lift * 0.6
+    clearWords(moving, x, cy - lift * vh * 0.9, d * 0.5)
   }
 
   measure()
