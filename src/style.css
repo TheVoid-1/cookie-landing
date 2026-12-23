@@ -109,9 +109,34 @@ form{margin-top:1.6em;display:grid;gap:1em}
 .sizes :checked+span{background:var(--choc);color:var(--butter)}
 .sizes :focus-visible+span{outline:4px solid var(--toast);outline-offset:3px}
 .field{display:grid;gap:.3em}
-.field label{font-weight:700}
+.field label,.field .label{font-weight:700}
 .field input{font:500 1em var(--body);color:var(--choc);background:var(--soft);border:.14em solid var(--choc);border-radius:.6em;padding:.65em .8em;width:100%;min-width:0;min-height:2.9em;appearance:none;-webkit-appearance:none}
-.field input[aria-invalid=true]{border-color:#9c1f07;background:#fff3d0}
+.field input[aria-invalid=true],.date-btn[aria-invalid=true]{border-color:#9c1f07;background:#fff3d0}
+
+/* autofill keeps the page's own colours and type */
+.field input:-webkit-autofill,.field input:-webkit-autofill:hover,.field input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 100px var(--soft) inset;-webkit-text-fill-color:var(--choc);caret-color:var(--choc);font:500 1em var(--body);transition:background-color 100000s}
+.field input:-webkit-autofill:focus-visible{-webkit-box-shadow:0 0 0 100px var(--soft) inset,0 0 0 9px var(--soft)}
+.field input:-webkit-autofill::first-line{font-family:var(--body);font-size:var(--text);font-weight:500}
+.field input:autofill,.field input:autofill:hover,.field input:autofill:focus{box-shadow:0 0 0 100px var(--soft) inset;-webkit-text-fill-color:var(--choc);caret-color:var(--choc);font:500 1em var(--body)}
+.field input:autofill:focus-visible{box-shadow:0 0 0 100px var(--soft) inset,0 0 0 9px var(--soft)}
+
+/* pickup calendar */
+.date-btn{font:500 1em var(--body);color:var(--choc);text-align:left;background:var(--soft);border:.14em solid var(--choc);border-radius:.6em;padding:.65em .8em;min-height:2.9em;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.date-btn::after{content:'';width:.5em;height:.5em;border:solid var(--choc);border-width:0 .16em .16em 0;transform:translateY(-.12em) rotate(45deg)}
+.date-btn[aria-expanded=true]::after{transform:translateY(.12em) rotate(225deg)}
+.cal{background:var(--choc);color:var(--butter);border-radius:1em;padding:.7em}
+.cal[hidden]{display:none}
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:.5em;margin-bottom:.4em}
+.cal-head p{font:400 1.25em/1 var(--display);white-space:nowrap}
+.cal button{font:700 1em var(--body);color:inherit;background:none;border:0;border-radius:99px;cursor:pointer;min-height:2.4em;min-width:2.4em}
+.cal-head button{font-size:1.4em}
+.cal table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center}
+.cal th{font-size:.8em;font-weight:700;padding:.3em 0}
+.cal td button{width:100%;min-width:0}
+.cal button:hover:enabled{background:#43241a}
+.cal [aria-selected=true] button{background:var(--butter);color:var(--choc)}
+.cal button:disabled{opacity:.35;cursor:default}
+.cal button:focus-visible{outline:3px solid var(--soft);outline-offset:-3px;box-shadow:none}
 .err{color:#8a1a04;font-weight:700;font-size:.9em}
 .err:empty{display:none}
 .total{display:flex;justify-content:space-between;gap:1em;font-weight:700;border-top:.14em solid var(--choc);padding-top:.8em}
@@ -146,5 +171,10 @@ footer p{max-width:34em}
   .flavour .name{font-size:clamp(30px,8vw,90px)}
   .order-art{--d:min(80vw,var(--cap));height:calc(var(--d)*1.08)}
   .order-body{padding-top:var(--pad);max-width:none}
+}
+/* smallest phones: a 35-character address still fits */
+@media (max-width:360px){
+  .field input#f-email{font-size:4vw;padding-inline:.4em;min-height:3.6em}
+  .field input#f-email::first-line{font-size:4vw}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

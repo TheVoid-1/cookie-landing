@@ -84,7 +84,20 @@
       </fieldset>
       <p class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required aria-describedby="e-name"><span class="err" id="e-name"></span></p>
       <p class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email"><span class="err" id="e-email"></span></p>
-      <p class="field"><label for="f-date">Pickup day</label><input id="f-date" name="date" type="date" required aria-describedby="e-date"><span class="err" id="e-date"></span></p>
+      <div class="field">
+        <span class="label" id="date-label">Pickup day</span>
+        <button type="button" class="date-btn" id="f-date" aria-expanded="false" aria-controls="cal" aria-labelledby="date-label date-text" aria-describedby="e-date"><span id="date-text">Choose a day</span></button>
+        <input type="hidden" name="date">
+        <div class="cal" id="cal" role="dialog" aria-label="Choose a pickup day" hidden>
+          <div class="cal-head">
+            <button type="button" data-step="-1" aria-label="Previous month">&#8249;</button>
+            <p id="cal-month" aria-live="polite"></p>
+            <button type="button" data-step="1" aria-label="Next month">&#8250;</button>
+          </div>
+          <table role="grid" aria-labelledby="cal-month"><thead><tr><th scope="col" abbr="Monday">Mo</th><th scope="col" abbr="Tuesday">Tu</th><th scope="col" abbr="Wednesday">We</th><th scope="col" abbr="Thursday">Th</th><th scope="col" abbr="Friday">Fr</th><th scope="col" abbr="Saturday">Sa</th><th scope="col" abbr="Sunday">Su</th></tr></thead><tbody></tbody></table>
+        </div>
+        <span class="err" id="e-date"></span>
+      </div>
       <p class="total"><span id="summary">4 × The Original</span> <output id="total">£14.00</output></p>
       <button class="btn big" type="submit">Reserve my box</button>
       <p class="done" role="status" id="done"></p>

@@ -160,17 +160,91 @@ $$('input[name=flavour]').forEach(i => i.addEventListener('change', () => {
 }))
 form.addEventListener('change', sum)
 
-const date = $('#f-date')
+/* pickup day: our own calendar. It opens in the flow of the form, so nothing can clip it */
+const dateBtn = $('#f-date'), dateText = $('#date-text'), cal = $('#cal'), body = $('tbody', cal)
 const iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)
-date.min = iso(new Date(Date.now() + 864e5))
+const day = (y, m, d) => new Date(y, m, d, 12) // noon, so a clock change never shifts the date
+const now = new Date()
+const min = day(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+const long = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+const short = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+const monthName = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
+let cursor = min
+
+function render() {
+  const y = cursor.getFullYear(), m = cursor.getMonth(), value = form.elements.date.value
+  $('#cal-month').textContent = monthName.format(cursor)
+  $('[data-step="-1"]', cal).disabled = y === min.getFullYear() && m === min.getMonth()
+  const lead = (day(y, m, 1).getDay() + 6) % 7, length = day(y, m + 1, 0).getDate()
+  body.textContent = ''
+  let row
+  for (let i = 0; i < Math.ceil((lead + length) / 7) * 7; i++) {
+    if (i % 7 === 0) row = body.insertRow()
+    const cell = row.insertCell(), n = i - lead + 1
+    if (n < 1 || n > length) continue
+    const d = day(y, m, n), b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = n
+    b.dataset.date = iso(d)
+    b.setAttribute('aria-label', long.format(d))
+    b.disabled = d < min
+    b.tabIndex = n === cursor.getDate() ? 0 : -1
+    cell.setAttribute('aria-selected', b.dataset.date === value)
+    cell.append(b)
+  }
+}
+const focusDay = () => $('button[tabindex="0"]', body).focus()
+function move(to) { cursor = to < min ? min : to; render() }
+function addMonths(n) {
+  const y = cursor.getFullYear(), m = cursor.getMonth() + n
+  move(day(y, m, Math.min(cursor.getDate(), day(y, m + 1, 0).getDate())))
+}
+function open(show) {
+  cal.hidden = !show
+  dateBtn.setAttribute('aria-expanded', show)
+  if (!show) return
+  const value = form.elements.date.value
+  move(value ? new Date(value + 'T12:00') : min)
+  focusDay()
+  cal.scrollIntoView({ block: 'nearest' })
+}
+dateBtn.addEventListener('click', () => open(cal.hidden))
+cal.addEventListener('click', e => {
+  const b = e.target.closest('button')
+  if (!b) return
+  if (b.dataset.step) return addMonths(Number(b.dataset.step))
+  form.elements.date.value = b.dataset.date
+  dateText.textContent = short.format(new Date(b.dataset.date + 'T12:00'))
+  open(false)
+  dateBtn.focus()
+  if (dateBtn.getAttribute('aria-invalid') === 'true') check('date')
+  sum()
+})
+cal.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); open(false); return dateBtn.focus() }
+  if (!e.target.dataset.date) return
+  const c = cursor, step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7,
+    Home: -((c.getDay() + 6) % 7), End: 6 - ((c.getDay() + 6) % 7) }[e.key]
+  if (step !== undefined) move(day(c.getFullYear(), c.getMonth(), c.getDate() + step))
+  else if (e.key === 'PageUp') addMonths(e.shiftKey ? -12 : -1)
+  else if (e.key === 'PageDown') addMonths(e.shiftKey ? 12 : 1)
+  else return
+  e.preventDefault()
+  focusDay()
+})
+cal.parentElement.addEventListener('focusout', e => {
+  // tabbing or clicking away closes it; re-rendering the grid (no related target) does not
+  if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) open(false)
+})
 
 const checks = {
   name: v => (v.trim() ? '' : 'Add a name for the box.'),
   email: v => (/^\S+@\S+\.\S{2,}$/.test(v.trim()) ? '' : 'Enter an email like name@example.com.'),
-  date: v => (!v ? 'Choose a pickup day.' : v < date.min ? 'Pick a day from tomorrow onwards.' : ''),
+  date: v => (!v ? 'Choose a pickup day.' : v < iso(min) ? 'Pick a day from tomorrow onwards.' : ''),
 }
 function check(name) {
-  const el = form.elements[name], msg = checks[name](el.value)
+  const input = form.elements[name], msg = checks[name](input.value)
+  const el = name === 'date' ? dateBtn : input
   el.setAttribute('aria-invalid', Boolean(msg))
   $('#e-' + name).textContent = msg
   return !msg
@@ -181,7 +255,7 @@ Object.keys(checks).forEach(n => form.elements[n].addEventListener('input', () =
 form.addEventListener('submit', e => {
   e.preventDefault()
   const bad = Object.keys(checks).filter(n => !check(n))
-  if (bad.length) return form.elements[bad[0]].focus()
+  if (bad.length) return (bad[0] === 'date' ? dateBtn : form.elements[bad[0]]).focus()
   sum()
   $('#done').textContent = `Looks good, ${form.elements.name.value.trim()}. This is a concept site, so nothing was sent and no box is waiting.`
 })

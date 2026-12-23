@@ -9,6 +9,9 @@
 
 - Scroll positions between sections at 390 and 3840: no readable text under the cookie in the frames sampled.
 
+- Pickup calendar at 320, 390, 1440 and 3840: keyboard keys, Escape, past days disabled, not clipped; checked with the accessibility tree, not a real screen reader.
+- Autofill styling checked by forcing Chrome's :-webkit-autofill state, not with a saved profile. A 35-character email fits at all four widths.
+
 ## Known weaknesses
 - The macro handover is a circle that opens over the cookie. Halfway through it looks like a pasted disc.
 - The macro and flavour photos are different cookies from the hero cookie.
