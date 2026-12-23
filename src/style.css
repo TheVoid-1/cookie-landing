@@ -172,9 +172,10 @@ footer p{max-width:34em}
   .order-art{--d:min(80vw,var(--cap));height:calc(var(--d)*1.08)}
   .order-body{padding-top:var(--pad);max-width:none}
 }
-/* smallest phones: a 35-character address still fits */
-@media (max-width:360px){
-  .field input#f-email{font-size:4vw;padding-inline:.4em;min-height:3.6em}
-  .field input#f-email::first-line{font-size:4vw}
+/* phones: long addresses fit. Less side padding and a narrower cut of the body font, never under 16px */
+@font-face{font-family:'Bricolage Narrow';font-weight:200 800;font-stretch:75% 100%;font-display:swap;src:url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2') format('woff2-variations')}
+@media (max-width:520px){
+  .field input#f-email{font-family:'Bricolage Narrow',var(--body);font-stretch:75%;font-size:16px;padding-inline:.25em;min-height:3.1em}
+  .field input#f-email::first-line{font-family:'Bricolage Narrow',var(--body);font-stretch:75%;font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
